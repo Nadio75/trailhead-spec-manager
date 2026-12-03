@@ -1,237 +1,257 @@
-# Shopify App Template - React Router
+# Trailhead Gear — Spec Manager
 
-This is a template for building a [Shopify app](https://shopify.dev/docs/apps/getting-started) using [React Router](https://reactrouter.com/). It was forked from the [Shopify Remix app template](https://github.com/Shopify/shopify-app-template-remix) and converted to React Router.
+An embedded Shopify Admin app built with React Router. It allows a merchant to view products, identify missing specifications, and edit product weight, waterproof rating and materials.
 
-Rather than cloning this repo, follow the [Quick Start steps](https://github.com/Shopify/shopify-app-template-react-router#quick-start).
+The app writes to the same merchant-owned product metafields used by the Trailhead Gear storefront theme.
 
-Visit the [`shopify.dev` documentation](https://shopify.dev/docs/api/shopify-app-react-router) for more details on the React Router app package.
+## Requirements
 
-## Upgrading from Remix
+- Node.js 22.12 or newer
+- npm
+- Shopify CLI 5.0.1
+- A Shopify development store
+- Access to the Shopify Dev Dashboard
 
-If you have an existing Remix app that you want to upgrade to React Router, please follow the [upgrade guide](https://github.com/Shopify/shopify-app-template-react-router/wiki/Upgrading-from-Remix). Otherwise, please follow the quick start guide below.
+## Run it
 
-## Quick start
+### 1. Install dependencies
 
-### Prerequisites
+The project uses a committed `package-lock.json` to pin dependency versions. Dependencies were installed with the two-week cutoff:
 
-Before you begin, you'll need to [download and install the Shopify CLI](https://shopify.dev/docs/apps/tools/cli/getting-started) if you haven't already.
-
-### Setup
-
-```shell
-shopify app init --template=https://github.com/Shopify/shopify-app-template-react-router
+```powershell
+npm install --before=2026-11-19
 ```
 
-### Local Development
+### 2. Generate the Prisma client
 
-```shell
+```powershell
+npx prisma generate
+```
+
+### 3. Start the embedded app
+
+```powershell
 shopify app dev
 ```
 
-Press P to open the URL to your app. Once you click install, you can start development.
+Follow the CLI prompts to connect the app to the Shopify Dev Dashboard and install it on the development store. The app runs inside Shopify Admin.
 
-Local development is powered by [the Shopify CLI](https://shopify.dev/docs/apps/tools/cli). It logs into your account, connects to an app, provides environment variables, updates remote config, creates a tunnel and provides commands to generate extensions.
+Do not commit `.env` files, access tokens, API secrets or other credentials.
 
-### Authenticating and querying data
+### 4. Quality checks
 
-To authenticate and query data you can use the `shopify` const that is exported from `/app/shopify.server.js`:
-
-```js
-export async function loader({ request }) {
-  const { admin } = await shopify.authenticate.admin(request);
-
-  const response = await admin.graphql(`
-    {
-      products(first: 25) {
-        nodes {
-          title
-          description
-        }
-      }
-    }`);
-
-  const {
-    data: {
-      products: { nodes },
-    },
-  } = await response.json();
-
-  return nodes;
-}
-```
-
-This template comes pre-configured with examples of:
-
-1. Setting up your Shopify app in [/app/shopify.server.ts](https://github.com/Shopify/shopify-app-template-react-router/blob/main/app/shopify.server.ts)
-2. Querying data using Graphql. Please see: [/app/routes/app.\_index.tsx](https://github.com/Shopify/shopify-app-template-react-router/blob/main/app/routes/app._index.tsx).
-3. Responding to webhooks. Please see [/app/routes/webhooks.tsx](https://github.com/Shopify/shopify-app-template-react-router/blob/main/app/routes/webhooks.app.uninstalled.tsx).
-4. Using metafields, metaobjects, and declarative custom data definitions. Please see [/app/routes/app.\_index.tsx](https://github.com/Shopify/shopify-app-template-react-router/blob/main/app/routes/app._index.tsx) and [shopify.app.toml](https://github.com/Shopify/shopify-app-template-react-router/blob/main/shopify.app.toml).
-
-Please read the [documentation for @shopify/shopify-app-react-router](https://shopify.dev/docs/api/shopify-app-react-router) to see what other API's are available.
-
-## Shopify Dev MCP
-
-This template is configured with the Shopify Dev MCP. This instructs [Cursor](https://cursor.com/), [GitHub Copilot](https://github.com/features/copilot) and [Claude Code](https://claude.com/product/claude-code) and [Google Gemini CLI](https://github.com/google-gemini/gemini-cli) to use the Shopify Dev MCP.
-
-For more information on the Shopify Dev MCP please read [the documentation](https://shopify.dev/docs/apps/build/devmcp).
-
-## Deployment
-
-### Application Storage
-
-This template uses [Prisma](https://www.prisma.io/) to store session data, by default using an [SQLite](https://www.sqlite.org/index.html) database.
-The database is defined as a Prisma schema in `prisma/schema.prisma`.
-
-This use of SQLite works in production if your app runs as a single instance.
-The database that works best for you depends on the data your app needs and how it is queried.
-Here’s a short list of databases providers that provide a free tier to get started:
-
-| Database   | Type             | Hosters                                                                                                                                                                                                                                    |
-| ---------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| MySQL      | SQL              | [Digital Ocean](https://www.digitalocean.com/products/managed-databases-mysql), [Planet Scale](https://planetscale.com/), [Amazon Aurora](https://aws.amazon.com/rds/aurora/), [Google Cloud SQL](https://cloud.google.com/sql/docs/mysql) |
-| PostgreSQL | SQL              | [Digital Ocean](https://www.digitalocean.com/products/managed-databases-postgresql), [Amazon Aurora](https://aws.amazon.com/rds/aurora/), [Google Cloud SQL](https://cloud.google.com/sql/docs/postgres)                                   |
-| Redis      | Key-value        | [Digital Ocean](https://www.digitalocean.com/products/managed-databases-redis), [Amazon MemoryDB](https://aws.amazon.com/memorydb/)                                                                                                        |
-| MongoDB    | NoSQL / Document | [Digital Ocean](https://www.digitalocean.com/products/managed-databases-mongodb), [MongoDB Atlas](https://www.mongodb.com/atlas/database)                                                                                                  |
-
-To use one of these, you can use a different [datasource provider](https://www.prisma.io/docs/reference/api-reference/prisma-schema-reference#datasource) in your `schema.prisma` file, or a different [SessionStorage adapter package](https://github.com/Shopify/shopify-api-js/blob/main/packages/shopify-api/docs/guides/session-storage.md).
-
-### Build
-
-Build the app by running the command below with the package manager of your choice:
-
-Using yarn:
-
-```shell
-yarn build
-```
-
-Using npm:
-
-```shell
+```powershell
+npm run typecheck
+npm run lint
 npm run build
 ```
 
-Using pnpm:
+Run the unit tests with:
 
-```shell
-pnpm run build
+```powershell
+npm test
 ```
 
-## Hosting
+## Where product data comes from
 
-When you're ready to set up your app in production, you can follow [our deployment documentation](https://shopify.dev/docs/apps/launch/deployment) to host it externally. From there, you have a few options:
+Product data is retrieved from the Shopify Admin GraphQL API through the authenticated server-side Admin API client.
 
-- [Google Cloud Run](https://shopify.dev/docs/apps/launch/deployment/deploy-to-google-cloud-run): This tutorial is written specifically for this example repo, and is compatible with the extended steps included in the subsequent [**Build your app**](tutorial) in the **Getting started** docs. It is the most detailed tutorial for taking a React Router-based Shopify app and deploying it to production. It includes configuring permissions and secrets, setting up a production database, and even hosting your apps behind a load balancer across multiple regions.
-- [Fly.io](https://fly.io/docs/js/shopify/): Leverages the Fly.io CLI to quickly launch Shopify apps to a single machine.
-- [Render](https://render.com/docs/deploy-shopify-app): This tutorial guides you through using Docker to deploy and install apps on a Dev store.
-- [Manual deployment guide](https://shopify.dev/docs/apps/launch/deployment/deploy-to-hosting-service): This resource provides general guidance on the requirements of deployment including environment variables, secrets, and persistent data.
+The app reads and writes the following merchant-owned product metafields:
 
-When you reach the step for [setting up environment variables](https://shopify.dev/docs/apps/deployment/web#set-env-vars), you also need to set the variable `NODE_ENV=production`.
+| Namespace and key | Type | Purpose |
+|---|---|---|
+| `custom.weight` | Weight | Shopper-facing product weight |
+| `custom.waterproof_rating` | Single line text | Waterproof rating |
+| `custom.materials` | List of single line text | Product materials |
 
-## Gotchas / Troubleshooting
+These are the same fields used by the Trailhead Gear theme. Product specifications are not stored in a separate application database.
 
-### Database tables don't exist
+The Prisma database is retained for Shopify app session storage.
 
-If you get an error like:
+---
 
-```
-The table `main.Session` does not exist in the current database.
-```
+# App decisions
 
-Create the database for Prisma. Run the `setup` script in `package.json` using `npm`, `yarn` or `pnpm`.
+## 1. Routes
 
-### Navigating/redirecting breaks an embedded app
+| URL | Route | Loader | Action |
+|---|---|---|---|
+| `/app` | `app._index.jsx` | Authenticates the merchant and reads one page of products and their specification metafields | Not required |
+| `/app/products/:id` | `app.products.$id.jsx` | Authenticates the merchant and reads the selected product, its specifications and the waterproof rating definition choices | Validates submitted form values and writes or removes specification metafields |
+| `/app` layout | `app.jsx` | Authenticates the Admin request and provides the embedded app layout | Not required |
 
-Embedded apps must maintain the user session, which can be tricky inside an iFrame. To avoid issues:
+Every loader and action that accesses Shopify data begins with `authenticate.admin(request)`. The Admin API token remains on the server and is never exposed to the browser.
 
-1. Use `Link` from `react-router` or `@shopify/polaris`. Do not use `<a>`.
-2. Use `redirect` returned from `authenticate.admin`. Do not use `redirect` from `react-router`
-3. Use `useSubmit` from `react-router`.
+The home page reads product information. The edit page reads one product and its current specifications. Its action performs the specification mutation.
 
-This only applies if your app is embedded, which it will be by default.
+Navigation uses Shopify Polaris web components or React Router navigation so that the merchant remains inside Shopify Admin.
 
-### Webhooks: shop-specific webhook subscriptions aren't updated
+## 2. Access scopes
 
-If you are registering webhooks in the `afterAuth` hook, using `shopify.registerWebhooks`, you may find that your subscriptions aren't being updated.
+The app requests:
 
-Instead of using the `afterAuth` hook declare app-specific webhooks in the `shopify.app.toml` file. This approach is easier since Shopify will automatically sync changes every time you run `deploy` (e.g: `npm run deploy`). Please read these guides to understand more:
+- `write_products`: required to read product information, write product metafields, and create product metafield definitions for products.
 
-1. [app-specific vs shop-specific webhooks](https://shopify.dev/docs/apps/build/webhooks/subscribe#app-specific-subscriptions)
-2. [Create a subscription tutorial](https://shopify.dev/docs/apps/build/webhooks/subscribe/get-started?deliveryMethod=https)
+A write scope includes read access, so a separate `read_products` scope is unnecessary.
 
-If you do need shop-specific webhooks, keep in mind that the package calls `afterAuth` in 2 scenarios:
+The app does not request metaobject scopes because it does not create or edit size-chart metaobjects. It also does not request scopes for unrelated Shopify resources.
 
-- After installing the app
-- When an access token expires
+Only the permissions needed by the implemented product operations should be declared in `shopify.app.toml`.
 
-During normal development, the app won't need to re-authenticate most of the time, so shop-specific subscriptions aren't updated. To force your app to update the subscriptions, uninstall and reinstall the app. Revisiting the app will call the `afterAuth` hook.
+## 3. Missing specs
 
-### Webhooks: Admin created webhook failing HMAC validation
+The app manages three product specifications:
 
-Webhooks subscriptions created in the [Shopify admin](https://help.shopify.com/en/manual/orders/notifications/webhooks) will fail HMAC validation. This is because the webhook payload is not signed with your app's secret key.
+- `custom.weight`
+- `custom.waterproof_rating`
+- `custom.materials`
 
-The recommended solution is to use [app-specific webhooks](https://shopify.dev/docs/apps/build/webhooks/subscribe#app-specific-subscriptions) defined in your toml file instead. Test your webhooks by triggering events manually in the Shopify admin(e.g. Updating the product title to trigger a `PRODUCTS_UPDATE`).
+A product is marked **Missing specs** if one or more of these three metafield values is blank. It is marked complete only when all three contain nonblank values.
 
-### Webhooks: Admin object undefined on webhook events triggered by the CLI
+The app uses the same blank-value principle as the theme's Liquid checks. An empty materials list is treated as missing.
 
-When you trigger a webhook event using the Shopify CLI, the `admin` object will be `undefined`. This is because the CLI triggers an event with a valid, but non-existent, shop. The `admin` object is only available when the webhook is triggered by a shop that has installed the app. This is expected.
+The theme's `product-specifications.liquid` snippet also checks `custom.size_chart` when deciding whether to display its overall specifications section. The app does not edit the size chart, so the app's completion badge measures only the three fields it manages.
 
-Webhooks triggered by the CLI are intended for initial experimentation testing of your webhook configuration. For more information on how to test your webhooks, see the [Shopify CLI documentation](https://shopify.dev/docs/apps/tools/cli/commands#webhook-trigger).
+The storefront continues to omit individual empty specification rows rather than displaying blank values.
 
-### Incorrect GraphQL Hints
+## 4. Form values and validation
 
-By default the [graphql.vscode-graphql](https://marketplace.visualstudio.com/items?itemName=GraphQL.vscode-graphql) extension for will assume that GraphQL queries or mutations are for the [Shopify Admin API](https://shopify.dev/docs/api/admin). This is a sensible default, but it may not be true if:
+The edit form accepts:
 
-1. You use another Shopify API such as the storefront API.
-2. You use a third party GraphQL API.
+### Weight
 
-If so, please update [.graphqlrc.ts](https://github.com/Shopify/shopify-app-template-react-router/blob/main/.graphqlrc.ts).
+- A numeric value.
+- A Shopify-supported weight unit.
+- The value must be greater than zero and no more than 50 kg.
+- The server validates the number and unit before any Shopify mutation.
 
-### Using Defer & await for streaming responses
+The 50 kg maximum follows the existing `custom.weight` definition from Assignment 13.3.
 
-By default the CLI uses a cloudflare tunnel. Unfortunately cloudflare tunnels wait for the Response stream to finish, then sends one chunk. This will not affect production.
+### Waterproof rating
 
-To test [streaming using await](https://reactrouter.com/api/components/Await#await) during local development we recommend [localhost based development](https://shopify.dev/docs/apps/build/cli-for-apps/networking-options#localhost-based-development).
+- The selected value must be one of the choices stored in the Shopify metafield definition.
+- The app reads the definition's validations from Shopify.
+- The app does not maintain a second hardcoded list of rating choices.
 
-### "nbf" claim timestamp check failed
+The existing choices are:
 
-This is because a JWT token is expired. If you are consistently getting this error, it could be that the clock on your machine is not in sync with the server. To fix this ensure you have enabled "Set time and date automatically" in the "Date and Time" settings on your computer.
+- Not waterproof
+- Water-resistant
+- Waterproof 10 000 mm
+- Waterproof 20 000 mm
 
-### Using MongoDB and Prisma
+### Materials
 
-If you choose to use MongoDB with Prisma, there are some gotchas in Prisma's MongoDB support to be aware of. Please see the [Prisma SessionStorage README](https://www.npmjs.com/package/@shopify/shopify-app-session-storage-prisma#mongodb).
+- Materials are submitted as a list.
+- Each entry is trimmed.
+- Blank entries are removed.
+- Repeated entries are removed.
+- The list is limited to a maximum of 20 entries.
 
-### Unable to require(`C:\...\query_engine-windows.dll.node`).
+All form values are validated on the server before they reach Shopify. Unexpected fields are rejected. Invalid values return field-specific errors and remain available in the form.
 
-Unable to require(`C:\...\query_engine-windows.dll.node`).
-The Prisma engines do not seem to be compatible with your system.
+The validation function is independent of Shopify so that it can be unit tested.
 
-query_engine-windows.dll.node is not a valid Win32 application.
+## 5. Definition setup on another store
 
-**Fix:** Set the environment variable:
+The app must also work on a store where the required product metafield definitions do not exist.
 
-```shell
-PRISMA_CLIENT_ENGINE_TYPE=binary
-```
+Before reading or editing specifications, the app checks for the required definitions:
 
-This forces Prisma to use the binary engine mode, which runs the query engine as a separate process and can work via emulation on Windows ARM64.
+- `custom.weight`
+- `custom.waterproof_rating`
+- `custom.materials`
 
-## Resources
+If a definition is missing, the app creates it using `metafieldDefinitionCreate`, preserving the types, validations and Storefronts access configured in Assignment 13.3.
 
-React Router:
+If a definition already exists, the app leaves it unchanged.
 
-- [React Router docs](https://reactrouter.com/home)
+Definition setup is safe to repeat. The app handles an existing-definition response or concurrent setup attempt without overwriting the definition.
 
-Shopify:
+The app creates definitions only. It does not invent or populate product specification values.
 
-- [Intro to Shopify apps](https://shopify.dev/docs/apps/getting-started)
-- [Shopify App React Router docs](https://shopify.dev/docs/api/shopify-app-react-router)
-- [Shopify CLI](https://shopify.dev/docs/apps/tools/cli)
-- [Shopify App Bridge](https://shopify.dev/docs/api/app-bridge-library).
-- [Polaris Web Components](https://shopify.dev/docs/api/app-home/polaris-web-components).
-- [App extensions](https://shopify.dev/docs/apps/app-extensions/list)
-- [Shopify Functions](https://shopify.dev/docs/api/functions)
+If Shopify refuses to create a definition, the app reports the setup error to the merchant rather than silently failing later during a save.
 
-Internationalization:
+## 6. Product pagination
 
-- [Internationalizing your app](https://shopify.dev/docs/apps/best-practices/internationalization/getting-started)
+The home page displays 10 products per page.
+
+It uses Shopify cursor pagination:
+
+- Forward navigation uses `endCursor` and `hasNextPage`.
+- Backward navigation uses `startCursor` and `hasPreviousPage`.
+
+The app requests only the current page of products and their required metafields. It does not load the entire catalogue into memory.
+
+The Polaris table's pagination controls trigger the appropriate loader request.
+
+This approach supports larger catalogues without requiring all products to be retrieved at once.
+
+## 7. Where the data lives
+
+### Merchant-owned metafields
+
+The product specifications live in the merchant's `custom` namespace:
+
+- `custom.weight`
+- `custom.waterproof_rating`
+- `custom.materials`
+
+These values belong to the merchant because they describe the merchant's products and are displayed by the storefront theme.
+
+### App-owned metafields
+
+The app does not create app-owned product specification metafields. The theme reads merchant-owned `custom` metafields, so writing to an app-specific namespace would prevent the theme from seeing the values.
+
+### Database
+
+Prisma and SQLite remain responsible for Shopify session storage.
+
+A separate database is not necessary for the product specifications because Shopify already stores and serves them through the Admin API.
+
+## 8. What automated checks cannot prove
+
+### Typecheck
+
+Typecheck catches many component property mistakes, invalid types and incorrect code references. It cannot prove that a Shopify API request succeeds on a real store or that an embedded page behaves correctly.
+
+Manual verification includes checking the Polaris web components in Shopify Admin and deliberately testing a misspelled component property.
+
+### Lint
+
+Lint catches code-quality issues and configured style or correctness rules. It cannot prove that the app's business rules match the theme or that Shopify accepts a mutation.
+
+Manual verification includes checking the actual product metafields and the storefront after saving.
+
+### Unit tests
+
+Unit tests verify the pure server-side validation function with valid values, invalid values, unexpected fields, invalid ratings and invalid weights.
+
+They cannot prove that the Admin API definitions exist, that the merchant has granted the required scopes, or that the embedded app works in Shopify Admin.
+
+Manual verification includes testing a real store, cancelling the resource picker, checking authentication, saving specifications and verifying the storefront product page, product card and stat block.
+
+### Embedded app verification
+
+The final manual checks cover:
+
+- Shopify Admin authentication.
+- Embedded navigation.
+- Resource picker cancellation.
+- Save bar and busy-state behaviour.
+- Successful saves and Shopify `userErrors`.
+- Automatic definition setup on a fresh store.
+- Product pagination in both directions.
+- Storefront updates after saving.
+
+---
+
+## Development notes
+
+- Use Polaris Web Components, not Polaris React.
+- Use App Bridge for the resource picker and success toasts.
+- Use `metafieldsSet` with GraphQL variables and the explicit `custom` namespace.
+- Remove emptied metafields rather than saving blank values.
+- Never display a success toast when Shopify returns `userErrors`.
+- Never expose Shopify access tokens or API secrets to the browser.
+- Keep the original Shopify template as the first commit on `main`.
