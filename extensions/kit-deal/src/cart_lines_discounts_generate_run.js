@@ -1,96 +1,82 @@
 import {
   DiscountClass,
-  OrderDiscountSelectionStrategy,
   ProductDiscountSelectionStrategy,
-} from '../generated/api';
-
-
-/**
-  * @typedef {import("../generated/api").CartInput} RunInput
-  * @typedef {import("../generated/api").CartLinesDiscountsGenerateRunResult} CartLinesDiscountsGenerateRunResult
-  */
+} from "../generated/api";
+import { readConfig } from "./config.js";
 
 /**
-  * @param {RunInput} input
-  * @returns {CartLinesDiscountsGenerateRunResult}
-  */
+ * @typedef {import("../generated/api").CartInput} RunInput
+ * @typedef {import("../generated/api").CartLinesDiscountsGenerateRunResult} CartLinesDiscountsGenerateRunResult
+ */
 
+/**
+ * @param {RunInput} input
+ * @returns {CartLinesDiscountsGenerateRunResult}
+ */
 export function cartLinesDiscountsGenerateRun(input) {
-  if (!input.cart.lines.length) {
-    return {operations: []};
+  if (
+    !input.discount.discountClasses.includes(DiscountClass.Product) ||
+    !input.cart.lines.length
+  ) {
+    return { operations: [] };
   }
 
-  const hasOrderDiscountClass = input.discount.discountClasses.includes(
-    DiscountClass.Order,
+  const config = readConfig(input.discount.metafield?.jsonValue);
+
+  if (!config) {
+    return { operations: [] };
+  }
+
+  const qualifyingLines = input.cart.lines.filter((line) => {
+    const productType = line.merchandise?.product?.productType;
+
+    return (
+      typeof productType === "string" &&
+      config.mainGearTypes.includes(productType)
+    );
+  });
+
+  const distinctTypes = new Set(
+    qualifyingLines.map((line) => line.merchandise.product.productType)
   );
-  const hasProductDiscountClass = input.discount.discountClasses.includes(
-    DiscountClass.Product,
-  );
 
-  if (!hasOrderDiscountClass && !hasProductDiscountClass) {
-    return {operations: []};
+  let discountPercent = 0;
+  let message = "";
+
+  if (distinctTypes.size >= 3) {
+    discountPercent = config.threeKindDiscountPercent;
+    message = `${discountPercent}% OFF YOUR KIT`;
+  } else if (distinctTypes.size === 2) {
+    discountPercent = config.twoKindDiscountPercent;
+    message = `${discountPercent}% OFF YOUR KIT`;
   }
 
-  const maxCartLine = input.cart.lines.reduce((maxLine, line) => {
-    if (line.cost.subtotalAmount.amount > maxLine.cost.subtotalAmount.amount) {
-      return line;
-    }
-    return maxLine;
-  }, input.cart.lines[0]);
-
-  const operations = [];
-
-  if (hasOrderDiscountClass) {
-    operations.push({
-      orderDiscountsAdd: {
-        candidates: [
-          {
-            message: '10% OFF ORDER',
-            targets: [
-              {
-                orderSubtotal: {
-                  excludedCartLineIds: [],
-                },
-              },
-            ],
-            value: {
-              percentage: {
-                value: 10,
-              },
-            },
-          },
-        ],
-        selectionStrategy: OrderDiscountSelectionStrategy.First,
-      },
-    });
-  }
-
-  if (hasProductDiscountClass) {
-    operations.push({
-      productDiscountsAdd: {
-        candidates: [
-          {
-            message: '20% OFF PRODUCT',
-            targets: [
-              {
-                cartLine: {
-                  id: maxCartLine.id,
-                },
-              },
-            ],
-            value: {
-              percentage: {
-                value: 20,
-              },
-            },
-          },
-        ],
-        selectionStrategy: ProductDiscountSelectionStrategy.First,
-      },
-    });
+  if (discountPercent === 0) {
+    return { operations: [] };
   }
 
   return {
-    operations,
+    operations: [
+      {
+        productDiscountsAdd: {
+          candidates: [
+            {
+              message,
+              targets: qualifyingLines.map((line) => ({
+                cartLine: {
+                  id: line.id,
+                },
+              })),
+              value: {
+                percentage: {
+                  value: discountPercent,
+                },
+              },
+            },
+          ],
+          selectionStrategy: ProductDiscountSelectionStrategy.All,
+        },
+      },
+    ],
   };
 }

@@ -1,0 +1,22 @@
+mutation CreateKitDeal($automaticAppDiscount: DiscountAutomaticAppInput!) {
+  discountAutomaticAppCreate(automaticAppDiscount: $automaticAppDiscount) {
+    userErrors {
+      field
+      message
+    }
+    automaticAppDiscount {
+      discountId
+      title
+      status
+      startsAt
+      appDiscountType {
+        functionId
+      }
+      combinesWith {
+        productDiscounts
+        orderDiscounts
+        shippingDiscounts
+      }
+    }
+  }
+}

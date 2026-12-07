@@ -1,7 +1,10 @@
 import path from "path";
+import { fileURLToPath } from "url";
 import fs from "fs";
 import { describe, beforeAll, test, expect } from "vitest";
 import { buildFunction, getFunctionInfo, loadSchema, loadInputQuery, loadFixture, validateTestAssets, runFunction } from "@shopify/shopify-function-test-helpers";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 describe("Default Integration Test", () => {
   let schema;

@@ -1,5 +1,19 @@
 query DeliveryInput {
   cart {
+    cost {
+      subtotalAmount {
+        amount
+      }
+    }
+    lines {
+      quantity
+      merchandise {
+        ... on ProductVariant {
+          weight
+          weightUnit
+        }
+      }
+    }
     deliveryGroups {
       id
       deliveryOptions {
@@ -9,5 +23,8 @@ query DeliveryInput {
   }
   discount {
     discountClasses
+    metafield(key: "kit_deal_config") {
+      jsonValue
+    }
   }
 }

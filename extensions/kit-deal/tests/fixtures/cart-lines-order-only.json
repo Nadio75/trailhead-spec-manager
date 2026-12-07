@@ -1,49 +1,37 @@
 {
-  "payload": {
-    "export": "cart-lines-discounts-generate-run",
-    "target": "cart.lines.discounts.generate.run",
-    "input": {
-      "cart": {
-        "lines": [
-          {
-            "id": "gid://shopify/CartLine/0",
-            "cost": {
-              "subtotalAmount": {
-                "amount": "100.0"
-              }
-            }
-          }
-        ]
-      },
-      "discount": {
-        "discountClasses": ["ORDER"]
-      }
-    },
-    "output": {
-      "operations": [
-        {
-          "orderDiscountsAdd": {
-            "candidates": [
-              {
-                "message": "10% OFF ORDER",
-                "targets": [
-                  {
-                    "orderSubtotal": {
-                      "excludedCartLineIds": []
-                    }
-                  }
-                ],
-                "value": {
-                  "percentage": {
-                    "value": 10.0
-                  }
+    "payload":  {
+                    "export":  "cart-lines-discounts-generate-run",
+                    "target":  "cart.lines.discounts.generate.run",
+                    "input":  {
+                                  "cart":  {
+                                               "lines":  [
+                                                             {
+                                                                 "id":  "gid://shopify/CartLine/0",
+                                                                 "cost":  {
+                                                                              "subtotalAmount":  {
+                                                                                                     "amount":  "100.0"
+                                                                                                 }
+                                                                          },
+                                                                 "quantity":  1,
+                                                                 "merchandise":  {
+                                                                                     "product":  {
+                                                                                                     "productType":  "Jacket"
+                                                                                                 }
+                                                                                 }
+                                                             }
+                                                         ]
+                                           },
+                                  "discount":  {
+                                                   "discountClasses":  [
+                                                                           "ORDER"
+                                                                       ],
+                                                   "metafield":  null
+                                               }
+                              },
+                    "output":  {
+                                   "operations":  [
+
+                                                  ]
+                               }
                 }
-              }
-            ],
-            "selectionStrategy": "FIRST"
-          }
-        }
-      ]
-    }
-  }
 }

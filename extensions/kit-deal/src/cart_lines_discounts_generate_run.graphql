@@ -2,14 +2,25 @@ query CartInput {
   cart {
     lines {
       id
+      quantity
       cost {
         subtotalAmount {
           amount
+        }
+      }
+      merchandise {
+        ... on ProductVariant {
+          product {
+            productType
+          }
         }
       }
     }
   }
   discount {
     discountClasses
+    metafield(key: "kit_deal_config") {
+      jsonValue
+    }
   }
 }

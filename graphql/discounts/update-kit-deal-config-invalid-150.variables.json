@@ -1,0 +1,11 @@
+{
+    "metafields":  [
+                       {
+                           "ownerId":  "gid://shopify/DiscountAutomaticNode/1553378902091",
+                           "namespace":  "app--455429062657",
+                           "key":  "kit_deal_config",
+                           "type":  "json",
+                           "value":  "{\"twoKindDiscountPercent\":5,\"threeKindDiscountPercent\":150,\"shippingThreshold\":2500,\"maxShippingWeightKg\":10,\"mainGearTypes\":[\"Jacket\",\"Tent\",\"Boots\",\"Pack\"]}"
+                       }
+                   ]
+}

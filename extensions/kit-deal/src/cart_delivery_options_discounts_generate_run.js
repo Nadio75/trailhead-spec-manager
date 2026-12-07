@@ -3,39 +3,95 @@ import {
   DeliveryMethod,
   DiscountClass,
 } from "../generated/api";
+import { readConfig } from "./config.js";
 
 /**
-  * @typedef {import("../generated/api").DeliveryInput} RunInput
-  * @typedef {import("../generated/api").CartDeliveryOptionsDiscountsGenerateRunResult} CartDeliveryOptionsDiscountsGenerateRunResult
-  */
+ * @typedef {import("../generated/api").DeliveryInput} RunInput
+ * @typedef {import("../generated/api").CartDeliveryOptionsDiscountsGenerateRunResult} CartDeliveryOptionsDiscountsGenerateRunResult
+ */
 
-/**
-  * @param {RunInput} input
-  * @returns {CartDeliveryOptionsDiscountsGenerateRunResult}
-  */
-
-export function cartDeliveryOptionsDiscountsGenerateRun(input) {
-  const hasShippingDiscountClass = input.discount.discountClasses.includes(
-    DiscountClass.Shipping,
-  );
-
-  if (!hasShippingDiscountClass) {
-    return {operations: []};
+function weightInKilograms(weight, unit) {
+  if (typeof weight !== "number" || !Number.isFinite(weight) || weight < 0) {
+    return null;
   }
 
-  // Discount only the groups with shipping options.
-  const targets = input.cart.deliveryGroups
-    // If you also want to apply a discount for other delivery methods (e.g. LOCAL), ensure to account for that here.
-    .filter(({deliveryOptions}) =>
-      deliveryOptions.some(
-        ({deliveryMethodType}) =>
-          deliveryMethodType === DeliveryMethod.Shipping,
-      ),
-    )
-    .map(({id}) => ({deliveryGroup: {id}}));
+  switch (unit) {
+    case "GRAMS":
+      return weight / 1000;
+    case "KILOGRAMS":
+      return weight;
+    case "OUNCES":
+      return weight * 0.028349523125;
+    case "POUNDS":
+      return weight * 0.45359237;
+    default:
+      return null;
+  }
+}
 
-  if (targets.length === 0) {
-    return {operations: []};
+/**
+ * @param {RunInput} input
+ * @returns {CartDeliveryOptionsDiscountsGenerateRunResult}
+ */
+export function cartDeliveryOptionsDiscountsGenerateRun(input) {
+  if (
+    !input.discount.discountClasses.includes(DiscountClass.Shipping) ||
+    !input.cart.deliveryGroups.length
+  ) {
+    return { operations: [] };
+  }
+
+  const config = readConfig(input.discount.metafield?.jsonValue);
+
+  if (!config) {
+    return { operations: [] };
+  }
+
+  const subtotal = Number(input.cart.cost.subtotalAmount.amount);
+
+  if (
+    !Number.isFinite(subtotal) ||
+    subtotal < config.shippingThreshold
+  ) {
+    return { operations: [] };
+  }
+
+  let totalWeightKg = 0;
+
+  for (const line of input.cart.lines) {
+    const merchandise = line.merchandise;
+
+    if (!merchandise || typeof merchandise.weight !== "number") {
+      return { operations: [] };
+    }
+
+    const lineWeightKg = weightInKilograms(
+      merchandise.weight,
+      merchandise.weightUnit
+    );
+
+    if (lineWeightKg === null) {
+      return { operations: [] };
+    }
+
+    totalWeightKg += lineWeightKg * line.quantity;
+  }
+
+  if (totalWeightKg > config.maxShippingWeightKg) {
+    return { operations: [] };
+  }
+
+  const targets = input.cart.deliveryGroups
+    .filter(({ deliveryOptions }) =>
+      deliveryOptions.some(
+        ({ deliveryMethodType }) =>
+          deliveryMethodType === DeliveryMethod.Shipping
+      )
+    )
+    .map(({ id }) => ({ deliveryGroup: { id } }));
+
+  if (!targets.length) {
+    return { operations: [] };
   }
 
   return {
