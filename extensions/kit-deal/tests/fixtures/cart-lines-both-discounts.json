@@ -1,0 +1,40 @@
+{
+    "payload":  {
+                    "export":  "cart-lines-discounts-generate-run",
+                    "target":  "cart.lines.discounts.generate.run",
+                    "input":  {
+                                  "cart":  {
+                                               "lines":  [
+                                                             {
+                                                                 "id":  "gid://shopify/CartLine/0",
+                                                                 "cost":  {
+                                                                              "subtotalAmount":  {
+                                                                                                     "amount":  "6.0"
+                                                                                                 }
+                                                                          },
+                                                                 "quantity":  1,
+                                                                 "merchandise":  {
+                                                                                     "product":  {
+                                                                                                     "productType":  "Jacket"
+                                                                                                 }
+                                                                                 }
+                                                             }
+                                                         ]
+                                           },
+                                  "discount":  {
+                                                   "discountClasses":  [
+                                                                           "PRODUCT",
+                                                                           "ORDER",
+                                                                           "SHIPPING"
+                                                                       ],
+                                                   "metafield":  null
+                                               }
+                              },
+                    "inputBytes":  126,
+                    "output":  {
+                                   "operations":  [
+
+                                                  ]
+                               }
+                }
+}

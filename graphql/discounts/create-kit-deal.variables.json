@@ -1,0 +1,20 @@
+{
+  "automaticAppDiscount": {
+    "title": "Trailhead Gear - The Kit Deal",
+    "functionHandle": "kit-deal",
+    "discountClasses": ["PRODUCT", "SHIPPING"],
+    "startsAt": "2026-12-07T00:00:00Z",
+    "combinesWith": {
+      "productDiscounts": false,
+      "orderDiscounts": false,
+      "shippingDiscounts": false
+    },
+    "metafields": [
+      {
+        "key": "kit_deal_config",
+        "type": "json",
+        "value": "{\"twoKindDiscountPercent\":5,\"threeKindDiscountPercent\":10,\"shippingThreshold\":2500,\"maxShippingWeightKg\":10,\"mainGearTypes\":[\"Jacket\",\"Tent\",\"Boots\",\"Pack\"]}"
+      }
+    ]
+  }
+}
